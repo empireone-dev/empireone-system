@@ -4,6 +4,7 @@ import categoriesSlice from "../redux/categories-slice";
 import activitiesSlice from "../redux/activity-slice";
 import sitesSlice from "../redux/site-slice";
 import ticketsSlice from "../redux/ticket-slice";
+import followUpTicketsSlice from "../redux/follow-up-ticket-slice";
 import accountSlice from "../redux/account-slice";
 import dashboardsSlice from "../redux/dashboard-slice";
 import accountingSlice from "../redux/accounting-slice";
@@ -17,6 +18,7 @@ const store = configureStore({
         activities: activitiesSlice,
         sites: sitesSlice,
         tickets: ticketsSlice,
+        followUpTickets: followUpTicketsSlice,
         accounts: accountSlice,
         dashboards: dashboardsSlice,
         accounting: accountingSlice,

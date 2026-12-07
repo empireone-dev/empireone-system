@@ -6,6 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    public function shouldRun(): bool
+    {
+        return ! Schema::hasColumn('h_r_incident_reports', 'email');
+    }
+
     /**
      * Run the migrations.
      */

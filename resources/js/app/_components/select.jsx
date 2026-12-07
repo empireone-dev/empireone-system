@@ -31,7 +31,7 @@ export default function Select({
                     disabled={disabled}
                     required={required}
                     value={value}
-                    onChange={onChange}
+                    onChange={onChange ?? register?.onChange}
                     id={name}
                     name={name}
                     className={`peer text-black placeholder-transparent w-full py-2.5 px-5 border bg-white rounded-md focus:outline-none transition-all appearance-none

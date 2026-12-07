@@ -22,7 +22,7 @@ export default function TextArea({
           name={name}
           {...register}
           value={value}
-          onChange={onChange}
+          onChange={onChange ?? register?.onChange}
           placeholder=" "
           required={required}
           disabled={disabled}

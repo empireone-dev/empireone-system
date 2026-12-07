@@ -11,14 +11,16 @@ import {
 } from "react-icons/fc";
 import { useSelector } from "react-redux";
 import CreateTicketSection from "../../ticketing/my_ticket/_sections/create-ticket-section";
+import FollowUpTicketSection from "../../ticketing/my_ticket/_sections/follow-up-ticket-section";
 import { router } from "@inertiajs/react";
 
 export default function CardSection() {
     const { dashboard } = useSelector((state) => state.dashboards);
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-            <div className="flex h-full flex-col rounded-lg items-center justify-center border  hover:bg-zinc-50/50 active:border-purple-200 lg:col-span-3">
+            <div className="flex h-full flex-wrap content-center items-center justify-center gap-2 rounded-lg border p-3 hover:bg-zinc-50/50 active:border-purple-200 lg:col-span-3">
                 <CreateTicketSection />
+                <FollowUpTicketSection />
             </div>
             <Card
                 title="My Ticket Pendings "

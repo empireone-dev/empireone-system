@@ -75,6 +75,23 @@ export function get_accounts_service() {
     }
 }
 
+const ACCOUNT_LOCATIONS = ["San Carlos", "Carcar", "Urdaneta"];
+
+// /api/accounts only lists one location per request, so search each and merge.
+export async function search_accounts_service(search = "") {
+    const results = await Promise.all(
+        ACCOUNT_LOCATIONS.map((location) =>
+            axios.get(
+                "/api/accounts?" +
+                    new URLSearchParams({ search, location }).toString(),
+            ),
+        ),
+    );
+    return results
+        .flatMap((res) => res.data.data)
+        .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function get_accounts_by_id_service(id) {
     const res = await axios.get("/api/accounts/" + id);
     return res.data;

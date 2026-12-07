@@ -4,6 +4,8 @@ import TicketTableSection from "./../_sections/ticket-table-section";
 import store from "@/app/store/store";
 import { get_tickets_by_user_thunk } from "@/app/redux/ticket-thunk";
 import CreateTicketSection from "./_sections/create-ticket-section";
+import FollowUpTicketSection from "./_sections/follow-up-ticket-section";
+import FollowUpTicketTableSection from "./_sections/follow-up-ticket-table-section";
 import { get_sites_thunk } from "@/app/redux/site-thunk";
 import Skeleton from "@/app/_components/skeleton";
 import PaginationSection from "../_sections/pagination-section";
@@ -22,10 +24,12 @@ export default function Ticketing() {
     return (
         <Layout>
             <div className="flex flex-col gap-4 ">
-                <div className="w-1/4">
+                <div className="flex flex-wrap gap-2">
                     <CreateTicketSection />
+                    <FollowUpTicketSection />
                 </div>
-                  <SearchSection />
+                <h2 className="text-lg font-semibold">Regular Tickets</h2>
+                <SearchSection />
                 {loading ? (
                     <>
                         <Skeleton />
@@ -36,6 +40,7 @@ export default function Ticketing() {
                     <TicketTableSection />
                 )}
                 <PaginationSection />
+                <FollowUpTicketTableSection />
             </div>
         </Layout>
     );
