@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountingPurchaseRequestController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\FollowUpTicketController;
 use App\Http\Controllers\HRIncidentReportController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,9 @@ Route::get('/api/purchase/{request_no}/approve', [AccountingPurchaseRequestContr
     ->name('purchase.approve');
 Route::get('/api/purchase/{request_no}/decline', [AccountingPurchaseRequestController::class, 'decline'])
     ->name('purchase.decline');
+
+Route::get('/follow_up_tickets/{ticket_id}/acknowledge', [FollowUpTicketController::class, 'acknowledge'])
+    ->name('follow_up_tickets.acknowledge');
 
 Route::get('/', function () {
     $user = Auth::user();

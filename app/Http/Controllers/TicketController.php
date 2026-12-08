@@ -488,7 +488,7 @@ class TicketController extends Controller
     }
 
     // Derives the routing location (Carcar / San Carlos / Urdaneta) from the site name.
-    private function resolve_location_from_site(?Site $site): string
+    public static function resolve_location_from_site(?Site $site): string
     {
         $name = $site->name ?? '';
 

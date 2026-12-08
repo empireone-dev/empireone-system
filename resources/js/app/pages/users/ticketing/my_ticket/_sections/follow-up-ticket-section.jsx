@@ -133,6 +133,8 @@ export default function FollowUpTicketSection() {
                 setError("root.server", {
                     message: error.response?.status === 403
                         ? "Only IT staff can create follow-up tickets."
+                        : error.response?.status === 502
+                        ? "The follow-up ticket was not created because the acknowledgement email could not be sent. Please try again."
                         : "Could not save the follow-up ticket. Check your connection and try again.",
                 });
             }
@@ -142,7 +144,7 @@ export default function FollowUpTicketSection() {
         close_modal();
         await SwalAlert({
             type: "success",
-            title: `Follow-up ticket ${ticketId} created.`,
+            title: `Follow-up ticket ${ticketId} created. An acknowledgement email was sent to the requestor.`,
         });
     }
 
@@ -150,7 +152,7 @@ export default function FollowUpTicketSection() {
 
     return (
         <>
-            <Button outline onClick={() => setOpen(true)}>
+            <Button  onClick={() => setOpen(true)}>
                 Follow Up Ticket
             </Button>
             <Modal

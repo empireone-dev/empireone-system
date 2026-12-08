@@ -1,0 +1,1 @@
+import{j as e,L as t}from"./app-CH-l8vXM.js";import"./search-lib-B8LtF8zf.js";import{M as r}from"./index-9lcUFLU2.js";import"./iconBase-CYb3CJaX.js";function c(){return e.jsx("div",{children:e.jsxs(t,{href:"/users/accounting/voucher_request?page=1",className:" flex gap-3 text-2xl font-semibold text-gray-900 my-3",children:[e.jsx(r,{})," Back"]})})}export{c as default};

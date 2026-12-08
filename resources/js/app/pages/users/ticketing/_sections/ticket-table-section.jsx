@@ -31,7 +31,19 @@ export default function TicketTableSection() {
                     location: res.location,
                     date_created: moment(res.created_at).format("LLL"),
                     assigned_to: res?.assigned_to?.name ?? "NONE",
-                    ticket_no: res.ticket_id,
+                    ticket_no: res.ticket_id?.startsWith("IT-FU") ? (
+                        <div className="flex flex-col items-start gap-1">
+                            {res.ticket_id}
+                            <span
+                                className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700"
+                                title="Follow-up ticket created by IT on behalf of the requestor."
+                            >
+                                Follow-Up Ticket
+                            </span>
+                        </div>
+                    ) : (
+                        res.ticket_id
+                    ),
                     status: res.status,
                     action: (
                         <Link
