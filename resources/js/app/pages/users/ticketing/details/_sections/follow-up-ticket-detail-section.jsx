@@ -32,7 +32,6 @@ export default function FollowUpTicketDetailSection() {
     const { ticket } = useSelector((store) => store.followUpTickets);
     const [showFiles, setShowFiles] = useState(false);
     const files = ticket?.attachments ?? [];
-    // Returns to the list the ticket was opened from: My Tickets (either tab) or Internal Request.
     const backHref = `/users/ticketing/${window.location.pathname.split("/")[3]}${window.location.search}`;
 
     return (
@@ -74,6 +73,12 @@ export default function FollowUpTicketDetailSection() {
                                         ? `${moment(ticket.start).format("LLL")} - ${moment(ticket.end).format("LLL")}`
                                         : null}
                                 </Row>
+                                <Row label="Reason for Follow-up:">
+                                    <span className="whitespace-pre-wrap">{ticket.follow_up_reason}</span>
+                                </Row>
+                                <Row label="Details Request:">
+                                    <HtmlContent html={ticket.details ?? "N/A"} />
+                                </Row>
                                 <Row label="Status:">{ticket.status}</Row>
                                 {ticket.acknowledged_at && (
                                     <Row label="Acknowledged On:">
@@ -83,12 +88,7 @@ export default function FollowUpTicketDetailSection() {
                                 <Row label="Date Created:">
                                     {ticket.created_at ? moment(ticket.created_at).format("LLL") : null}
                                 </Row>
-                                <Row label="Reason for Follow-up:">
-                                    <span className="whitespace-pre-wrap">{ticket.follow_up_reason}</span>
-                                </Row>
-                                <Row label="Details Request:">
-                                    <HtmlContent html={ticket.details ?? "N/A"} />
-                                </Row>
+                                
                                 <Row label="Files Uploaded:">
                                     {files.length > 0 ? (
                                         <div className="flex items-center gap-2">

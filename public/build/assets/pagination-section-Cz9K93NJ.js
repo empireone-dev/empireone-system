@@ -1,1 +1,0 @@
-import{u as a,j as o}from"./app-CH-l8vXM.js";import{P as s}from"./pagination-D6FeMn7J.js";function r(){const{accounts:t}=a(n=>n.accounts);return console.log("accounts",t),o.jsx(o.Fragment,{children:o.jsx(s,{data:t})})}export{r as default};

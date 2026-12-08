@@ -1,0 +1,1 @@
+import{j as t}from"./app-DTl8HJtW.js";import{B as r}from"./button-ZQCVHDpu.js";import"./index-BaDQjvGT.js";function n(){return t.jsx(t.Fragment,{children:t.jsx(r,{variant:"success",children:"Status Update"})})}export{n as default};

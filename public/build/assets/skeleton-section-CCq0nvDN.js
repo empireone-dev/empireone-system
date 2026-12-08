@@ -1,0 +1,1 @@
+import{j as t}from"./app-DTl8HJtW.js";import{S as e}from"./skeleton-DOXIXCVR.js";function r(){return t.jsxs(t.Fragment,{children:[t.jsx(e,{}),t.jsx(e,{}),t.jsx(e,{}),t.jsx(e,{})]})}export{r as default};
