@@ -1,0 +1,1 @@
+const e=new Map([["san carlos 2nd site","Center Mall Site"],["san carlos 3rd site","Dungganon Site"],["san carlos 4th site","Pantalan Site"]]);function n(t){const s=e.get(t==null?void 0:t.trim().toLowerCase());return s?`${t} - ${s}`:t}function i(t){return[...t].sort((s,a)=>s.name.localeCompare(a.name)).map(({id:s,name:a})=>({label:n(a),value:s}))}export{n as a,i as s};

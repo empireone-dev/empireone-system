@@ -8,6 +8,7 @@ import LogsSection from "./logs-section";
 import AddCommentSection from "./add-comment-section";
 import { Link } from "@inertiajs/react";
 import { department_slug } from "@/app/lib/search-lib";
+import { siteLabel } from "@/app/lib/site-options";
 import { FcUpLeft } from "react-icons/fc";
 import CloseTicketSection from "./close-ticket-section";
 import { FolderIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -89,7 +90,7 @@ export default function DetailsSection() {
                                         </div>
                                     </td>
                                     <td className=" py-5 pr-0 pl-8 text-left align-top text-gray-700 tabular-nums sm:table-cell">
-                                        {ticket?.site?.name ?? "N/A"}
+                                        {siteLabel(ticket?.site?.name) ?? "N/A"}
                                     </td>
                                 </tr>
                                 <tr className="border-b border-gray-100">

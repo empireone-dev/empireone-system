@@ -7,6 +7,7 @@ import moment from "moment";
 import Title from "@/app/_components/title";
 import Modal from "@/app/_components/modal";
 import HtmlContent from "@/app/_components/html";
+import { siteLabel } from "@/app/lib/site-options";
 
 function Row({ label, children }) {
     return (
@@ -65,7 +66,7 @@ export default function FollowUpTicketDetailSection() {
                                 <Row label="Assigned To:">{(ticket.assignee ?? ticket.creator)?.name}</Row>
                                 <Row label="Department:">{ticket.department}</Row>
                                 <Row label="Category:">{ticket.category?.name}</Row>
-                                <Row label="Site:">{ticket.site?.name}</Row>
+                                <Row label="Site:">{siteLabel(ticket.site?.name)}</Row>
                                 <Row label="Station / Room etc.:">{ticket.station}</Row>
                                 <Row label="Urgent Type:">{ticket.isUrgent}</Row>
                                 <Row label="Schedule:">

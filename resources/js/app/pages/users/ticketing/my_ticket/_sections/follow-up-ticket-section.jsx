@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DatePicker, Select as AntSelect, Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
@@ -13,8 +13,9 @@ import TextArea from "@/app/_components/textarea";
 import Wysiwyg from "@/app/_components/wysiwyg";
 import SwalAlert from "@/app/_components/swal";
 import { department_data } from "@/app/lib/department-lib";
+import { siteOptions } from "@/app/lib/site-options";
 import { get_categories_service } from "@/app/services/categories-service";
-import { search_accounts_service } from "@/app/services/accounts-service";
+import { search_follow_up_requestors_service } from "@/app/services/follow-up-tickets-service";
 import { create_follow_up_ticket_thunk } from "@/app/redux/follow-up-ticket-thunk";
 
 const { Dragger } = Upload;
@@ -38,12 +39,12 @@ const blank_form = () => ({
 export default function FollowUpTicketSection() {
     const dispatch = useDispatch();
     const [open, setOpen] = useState(false);
-    const [categories, setCategories] = useState([]);
+    const [categories, setCategories] = useState(null);
     const [categoryError, setCategoryError] = useState("");
-    const [requestors, setRequestors] = useState([]);
-    const [requestorLoading, setRequestorLoading] = useState(false);
+    const [requestorSearch, setRequestorSearch] = useState("");
+    const [requestors, setRequestors] = useState(null);
     const [requestorError, setRequestorError] = useState("");
-    const requestorSearch = useRef({ timer: null, id: 0 });
+    const nameQuery = requestorSearch.trim();
     const { sites } = useSelector((store) => store.sites);
     const { user } = useSelector((store) => store.accounts);
 
@@ -52,67 +53,61 @@ export default function FollowUpTicketSection() {
         handleSubmit,
         control,
         setError,
+        watch,
+        resetField,
         formState: { errors, isSubmitting },
         reset,
     } = useForm({ defaultValues: blank_form() });
+    const department = watch("department");
 
     useEffect(() => {
-        if (!open) return;
+        setCategories(null);
+        setCategoryError("");
+        if (!open || !department) return;
 
         let active = true;
-        setCategoryError("");
-        get_categories_service({ department: IT_DEPARTMENT })
+        get_categories_service({ department })
             .then((res) => active && setCategories(res.data))
-            .catch(
-                () =>
-                    active &&
-                    setCategoryError(
-                        "Could not load IT categories. Close and reopen the form to retry."
-                    )
-            );
-        load_requestors();
-
+            .catch(() => {
+                if (active) setCategoryError("Could not load categories. Reselect the department to retry.");
+            });
         return () => {
             active = false;
-            clearTimeout(requestorSearch.current.timer);
-            requestorSearch.current.id++;
         };
-    }, [open]);
+    }, [open, department]);
 
-    // The request id drops responses from older searches that arrive late.
-    function load_requestors(search = "") {
-        clearTimeout(requestorSearch.current.timer);
-        const id = ++requestorSearch.current.id;
-        const is_latest = () => id === requestorSearch.current.id;
-
-        setRequestorLoading(true);
+    useEffect(() => {
+        setRequestors(null);
         setRequestorError("");
-        search_accounts_service(search)
-            .then((accounts) => is_latest() && setRequestors(accounts))
-            .catch(() => {
-                if (!is_latest()) return;
-                setRequestors([]);
-                setRequestorError("Could not load registered users.");
-            })
-            .finally(() => is_latest() && setRequestorLoading(false));
-    }
+        if (!open || nameQuery.length < 2) return;
 
-    function search_requestors(search) {
-        clearTimeout(requestorSearch.current.timer);
-        requestorSearch.current.timer = setTimeout(
-            () => load_requestors(search),
-            300
-        );
-    }
+        const controller = new AbortController();
+        const { signal } = controller;
+        const timer = setTimeout(async () => {
+            try {
+                const { data } = await search_follow_up_requestors_service(nameQuery, signal);
+                if (!signal.aborted) setRequestors(data);
+            } catch {
+                if (!signal.aborted) setRequestorError("Could not search requestors. Try typing the name again.");
+            }
+        }, 180);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [open, nameQuery]);
 
     function close_modal() {
         reset(blank_form());
+        setRequestorSearch("");
         setOpen(false);
     }
 
     async function submit_data({ requestor, date_range, files, ...fields }) {
         const data = new FormData();
-        Object.entries(fields).forEach(([key, value]) => data.append(key, value));
+        Object.entries(fields).forEach(([key, value]) =>
+            data.append(key, value),
+        );
         data.append("requestor_id", requestor.value);
         data.append("start", date_range[0].format("YYYY-MM-DD HH:mm:ss"));
         data.append("end", date_range[1].format("YYYY-MM-DD HH:mm:ss"));
@@ -123,7 +118,11 @@ export default function FollowUpTicketSection() {
             ticketId = await dispatch(create_follow_up_ticket_thunk(data));
         } catch (error) {
             const validation = error.response?.data?.errors;
-            const fieldNames = { requestor_id: "requestor", start: "date_range", end: "date_range" };
+            const fieldNames = {
+                requestor_id: "requestor",
+                start: "date_range",
+                end: "date_range",
+            };
             if (validation) {
                 for (const [key, messages] of Object.entries(validation)) {
                     const name = fieldNames[key] ?? key.split(".")[0];
@@ -131,11 +130,12 @@ export default function FollowUpTicketSection() {
                 }
             } else {
                 setError("root.server", {
-                    message: error.response?.status === 403
-                        ? "Only IT staff can create follow-up tickets."
-                        : error.response?.status === 502
-                        ? "The follow-up ticket was not created because the acknowledgement email could not be sent. Please try again."
-                        : "Could not save the follow-up ticket. Check your connection and try again.",
+                    message:
+                        error.response?.status === 403
+                            ? "Only IT staff can create follow-up tickets."
+                            : error.response?.status === 502
+                              ? "The follow-up ticket was not created because the acknowledgement email could not be sent. Please try again."
+                              : "Could not save the follow-up ticket. Check your connection and try again.",
                 });
             }
             return;
@@ -152,9 +152,7 @@ export default function FollowUpTicketSection() {
 
     return (
         <>
-            <Button  onClick={() => setOpen(true)}>
-                Follow Up Ticket
-            </Button>
+            <Button onClick={() => setOpen(true)}>Follow Up Ticket</Button>
             <Modal
                 width="max-w-6xl"
                 isOpen={open}
@@ -189,30 +187,34 @@ export default function FollowUpTicketSection() {
                                             allowClear
                                             labelInValue
                                             filterOption={false}
-                                            loading={requestorLoading}
-                                            options={requestors.map((res) => ({
+                                            searchValue={requestorSearch}
+                                            options={requestors?.map((res) => ({
                                                 label: res.name,
                                                 value: res.id,
-                                            }))}
+                                            })) ?? []}
                                             notFoundContent={
-                                                requestorLoading
-                                                    ? "Searching..."
-                                                    : "No registered user found"
+                                                nameQuery.length < 2
+                                                    ? "Type at least 2 characters of the requestor's name."
+                                                    : requestors?.length === 0
+                                                      ? "No matching requestor found."
+                                                      : null
                                             }
-                                            onSearch={search_requestors}
+                                            onSearch={setRequestorSearch}
                                             onChange={(option) => {
                                                 field.onChange(option ?? null);
-                                                load_requestors();
+                                                setRequestorSearch("");
                                             }}
-                                            onBlur={field.onBlur}
+                                            onBlur={() => {
+                                                field.onBlur();
+                                                setRequestorSearch("");
+                                            }}
                                             value={field.value}
                                         />
                                     )}
                                 />
                                 {(errors?.requestor || requestorError) && (
                                     <p className="text-sm text-red-500 mt-1 ml-1">
-                                        {errors?.requestor?.message ||
-                                            requestorError}
+                                        {requestorError || errors?.requestor?.message}
                                     </p>
                                 )}
                             </div>
@@ -223,35 +225,31 @@ export default function FollowUpTicketSection() {
                                 error={errors?.department?.message}
                                 register={register("department", {
                                     required: "This field is required",
+                                    onChange: () => resetField("category_id"),
                                 })}
                             />
                             <Select
                                 label="Category"
                                 name="category_id"
-                                options={categories.map((res) => ({
+                                options={categories?.map((res) => ({
                                     label: res.name,
                                     value: res.id,
                                 }))}
-                                error={
-                                    errors?.category_id?.message ||
-                                    categoryError
-                                }
+                                error={categoryError || errors?.category_id?.message}
                                 register={register("category_id", {
                                     required: "This field is required",
                                 })}
                             />
+                            {department && categories?.length === 0 && (
+                                <p role="status" className="text-sm text-gray-600">
+                                    No categories are configured for this department.
+                                </p>
+                            )}
 
                             <Select
                                 label="Site"
                                 name="site_id"
-                                options={[...sites]
-                                    .sort((a, b) =>
-                                        a.name.localeCompare(b.name)
-                                    )
-                                    .map((res) => ({
-                                        label: res.name,
-                                        value: res.id,
-                                    }))}
+                                options={siteOptions(sites)}
                                 error={errors?.site_id?.message}
                                 register={register("site_id", {
                                     required: "This field is required",
@@ -341,7 +339,11 @@ export default function FollowUpTicketSection() {
                                         </Dragger>
                                     )}
                                 />
-                                {errors.files && <p className="text-sm text-red-600">{errors.files.message}</p>}
+                                {errors.files && (
+                                    <p className="text-sm text-red-600">
+                                        {errors.files.message}
+                                    </p>
+                                )}
                             </div>
                         </div>
 
@@ -371,7 +373,9 @@ export default function FollowUpTicketSection() {
                     </div>
 
                     {errors.root?.server && (
-                        <p role="alert" className="text-sm text-red-600">{errors.root.server.message}</p>
+                        <p role="alert" className="text-sm text-red-600">
+                            {errors.root.server.message}
+                        </p>
                     )}
                     <Button
                         type="submit"

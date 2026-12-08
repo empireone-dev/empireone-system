@@ -18,6 +18,7 @@ import {
     get_tickets_by_user_thunk,
 } from "@/app/redux/ticket-thunk";
 import { department_data } from "@/app/lib/department-lib";
+import { siteOptions } from "@/app/lib/site-options";
 import { get_categories_thunk } from "@/app/redux/categories-thunk";
 import SwalAlert from "@/app/_components/swal";
 
@@ -139,14 +140,7 @@ export default function CreateTicketSection() {
                             <Select
                                 label="Site"
                                 name="site_id"
-                                options={[...sites]
-                                    .sort((a, b) =>
-                                        a.name.localeCompare(b.name)
-                                    )
-                                    .map((res) => ({
-                                        label: res.name,
-                                        value: res.id,
-                                    }))}
+                                options={siteOptions(sites)}
                                 error={errors?.site_id?.message}
                                 register={register("site_id", {
                                     required: "This field is required",

@@ -11,6 +11,8 @@
 
 On **Ticketing → My Tickets**, follow-up tickets appear separately from regular tickets and their activity history. IT staff can create one on behalf of a registered requestor from My Tickets or the Dashboard. All IT staff can see the follow-up list; other users see only their own requests.
 
+Type at least two characters of a requestor's name to see up to 15 matching registered users across sites. Select a department to see its categories. Changing departments clears the selected category; the API accepts only categories belonging to the selected department.
+
 Run `php artisan migrate` before enabling this feature. The authenticated `POST /api/follow_up_tickets` accepts the form and optional attachments (up to 10 MiB each on the configured S3 disk). It returns a new `IT-FU` ticket number. `GET /api/follow_up_tickets` returns the caller's visible records, newest first, ten per page.
 
 ## About Laravel

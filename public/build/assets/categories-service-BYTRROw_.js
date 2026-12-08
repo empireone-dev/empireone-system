@@ -1,0 +1,1 @@
+import{a as t}from"./app-Jqddd-mN.js";function a(r){try{return t.post("/api/categories",r)}catch{}}function c(r){try{return t.get("/api/categories?"+new URLSearchParams(r).toString())}catch{}}export{a as c,c as g};

@@ -42,6 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/password', [AccountController::class, 'update_password']);
 
     Route::resource('tickets', TicketController::class);
+    Route::get('follow_up_tickets/requestors', [FollowUpTicketController::class, 'requestors']);
     Route::apiResource('follow_up_tickets', FollowUpTicketController::class)
         ->only(['index', 'store', 'show'])
         ->parameters(['follow_up_tickets' => 'ticket_id']);

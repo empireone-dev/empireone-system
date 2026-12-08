@@ -130,6 +130,30 @@ class FollowUpTicketTest extends TestCase
         $this->actingAs($it)->getJson('/api/follow_up_tickets/IT-FU000000000000')->assertNotFound();
     }
 
+    public function test_requestor_search_matches_names_across_sites_and_prioritizes_the_exact_name(): void
+    {
+        $url = '/api/follow_up_tickets/requestors';
+        $this->getJson($url.'?name=Lee')->assertUnauthorized();
+        $users = User::factory()->state(['role' => 'user']);
+        $user = $users->create(['department' => 'HR Department', 'name' => 'Robin Kelly', 'email' => 'lee@example.test']);
+        $this->actingAs($user)->getJson($url.'?name=Lee')->assertForbidden();
+
+        $it = $users->create(['department' => 'IT Department', 'name' => 'Support Staff']);
+        $this->actingAs($it)->getJson($url.'?name=L')->assertUnprocessable()->assertJsonValidationErrors('name');
+        $full = $users->create(['department' => 'QA Department', 'location' => 'Carcar', 'name' => 'Morgan Ada Lee']);
+        $exact = $users->create(['department' => 'HR Department', 'location' => 'Urdaneta', 'name' => 'Morgan Lee']);
+
+        $this->getJson($url.'?name=morgan%20lee')->assertOk()->assertExactJson([
+            ['id' => $exact->id, 'name' => $exact->name],
+            ['id' => $full->id, 'name' => $full->name],
+        ]);
+        $this->getJson($url.'?name=Le')->assertOk()->assertJsonCount(2);
+        $this->getJson($url.'?name=%25%25')->assertOk()->assertExactJson([]);
+
+        $users->count(16)->create(['department' => 'HR Department', 'name' => 'Alex Lee']);
+        $this->getJson($url.'?name=Le')->assertOk()->assertJsonCount(15);
+    }
+
     public function test_the_ticket_details_require_authentication(): void
     {
         $this->getJson('/api/follow_up_tickets/IT-FU081226000001')->assertUnauthorized();
@@ -184,6 +208,20 @@ class FollowUpTicketTest extends TestCase
 
         $this->assertDatabaseCount('follow_up_tickets', 0);
         $this->assertSame([], $disk->allFiles());
+    }
+
+    public function test_category_must_belong_to_the_selected_department(): void
+    {
+        $this->actingAs($this->user('IT Department'));
+        $payload = [...$this->payload($this->user('QA Department')), 'department' => 'HR Department'];
+
+        $this->postJson('/api/follow_up_tickets', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors(['category_id']);
+        $this->assertDatabaseCount('follow_up_tickets', 0);
+
+        $hrCategory = DB::table('categories')->insertGetId(['department' => 'HR Department', 'name' => 'Leave Request']);
+        $this->postJson('/api/follow_up_tickets', [...$payload, 'category_id' => $hrCategory])->assertCreated();
+        $this->assertDatabaseHas('follow_up_tickets', ['department' => 'HR Department', 'category_id' => $hrCategory]);
     }
 
     public function test_creating_a_ticket_assigns_the_creator_and_emails_the_requestor(): void
@@ -357,7 +395,7 @@ class FollowUpTicketTest extends TestCase
     {
         return [
             'requestor_id' => $requestor->id,
-            'department' => $requestor->department,
+            'department' => 'IT Department',
             'category_id' => DB::table('categories')->insertGetId(['department' => 'IT Department', 'name' => 'Printer Concern']),
             'site_id' => DB::table('sites')->insertGetId(['name' => 'Office']),
             'station' => 'Desk 24',

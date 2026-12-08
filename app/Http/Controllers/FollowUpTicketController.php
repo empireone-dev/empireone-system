@@ -32,6 +32,24 @@ class FollowUpTicketController extends Controller
 
     private const DATE_FORMAT = 'F j, Y g:i A';
 
+    public function requestors(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->department === self::IT_DEPARTMENT, 403);
+        $name = $request->validate(['name' => ['required', 'string', 'min:2', 'max:255']])['name'];
+
+        // Match name-part prefixes in order, including first/last names separated by a middle name.
+        $words = preg_split('/\s+/u', strtr($name, ['!' => '!!', '%' => '!%', '_' => '!_']));
+        $prefix = implode('% ', $words).'%';
+        $matches = User::query()
+            ->whereRaw("name LIKE ? ESCAPE '!'", [$prefix])
+            ->orWhereRaw("name LIKE ? ESCAPE '!'", ['% '.$prefix])
+            ->orderByRaw('CASE WHEN LOWER(name) = LOWER(?) THEN 0 ELSE 1 END', [$name])
+            ->orderBy('name')->orderBy('id')
+            ->limit(15)->get(['id', 'name']);
+
+        return response()->json($matches);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $tickets = $this->visibleTo($request->user())
@@ -69,9 +87,11 @@ class FollowUpTicketController extends Controller
         $user = $request->user();
         abort_unless($user->department === self::IT_DEPARTMENT, 403, 'Only IT staff can create follow-up tickets.');
 
+        $department = $request->input('department');
         $data = $request->validate([
             'requestor_id' => ['required', 'integer', 'exists:users,id'],
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('department', self::IT_DEPARTMENT)],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')
+                ->where(fn ($query) => $query->where('department', is_string($department) ? $department : null))],
             'site_id' => ['required', 'integer', 'exists:sites,id'],
             'department' => ['required', 'string', 'max:255'],
             'isUrgent' => ['required', Rule::in(['Low Priority', 'Medium Priority', 'High Priority'])],

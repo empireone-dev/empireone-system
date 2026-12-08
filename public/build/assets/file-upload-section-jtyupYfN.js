@@ -1,0 +1,1 @@
+import{j as t}from"./app-Jqddd-mN.js";import{B as o}from"./button-CJ-SmdAS.js";import"./index-R7Qcsm5T.js";function n(){return t.jsx(t.Fragment,{children:t.jsx(o,{variant:"outline",children:"Upload File"})})}export{n as default};

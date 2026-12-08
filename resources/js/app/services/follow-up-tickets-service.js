@@ -1,5 +1,9 @@
 import axios from "axios";
 
+export function search_follow_up_requestors_service(name, signal) {
+    return axios.get("/api/follow_up_tickets/requestors", { params: { name }, signal });
+}
+
 export function get_follow_up_tickets_service(page, signal) {
     return axios.get("/api/follow_up_tickets", { params: { page }, signal });
 }
