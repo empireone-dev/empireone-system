@@ -10,6 +10,7 @@ use App\Models\QuickNotes;
 use App\Models\Site;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\TicketPushService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -227,6 +228,7 @@ class TicketController extends Controller
             ]);
 
             event(new TicketNotification($ticket));
+            TicketPushService::newTicket($ticket);
         }
 
 
@@ -475,6 +477,7 @@ class TicketController extends Controller
             }
         }
         event(new TicketNotification($ticket));
+        TicketPushService::newTicket($ticket->fresh());
         // $message = $ticket;
         // event(new OpenTicketNotification($message));
         // $user = User::where('id', $request->assigned_to)->first();

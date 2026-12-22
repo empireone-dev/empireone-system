@@ -17,6 +17,7 @@ use App\Http\Controllers\HRIncidentReportController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\OpenAIController;
 use App\Http\Controllers\OTPController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TicketController;
 use Illuminate\Http\Request;
@@ -37,6 +38,9 @@ Route::post('/submit_declined', [AccountingPurchaseRequestController::class, 'su
 Route::post('/accounts', [AccountController::class, 'store']);
 
 Route::middleware('auth:sanctum')->group(function () {
+
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
+    Route::post('/push-subscriptions/delete', [PushSubscriptionController::class, 'destroy']);
 
     Route::put('/profile', [AccountController::class, 'update_profile']);
     Route::put('/password', [AccountController::class, 'update_password']);

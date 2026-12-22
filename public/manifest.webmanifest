@@ -1,0 +1,17 @@
+{
+    "name": "EmpireOne",
+    "short_name": "EmpireOne",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#4B5563",
+    "icons": [
+        {
+            "src": "/images/E1Icon.webp",
+            "sizes": "any",
+            "type": "image/webp",
+            "purpose": "any"
+        }
+    ]
+}

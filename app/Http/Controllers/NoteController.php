@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Events\MessageRealTime;
 use App\Models\Note;
+use App\Services\TicketPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,6 +20,7 @@ class NoteController extends Controller
         ]);
         $note = Note::with(['user', 'ticket'])->find($n->id);
         event(new MessageRealTime($note));
+        TicketPushService::newMessage($note);
         return response()->json('success', 200);
     }
 }
