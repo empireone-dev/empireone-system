@@ -19,7 +19,13 @@ class TicketPushService
 
         $details = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', ' ', (string) $ticket->details)), ENT_QUOTES | ENT_HTML5)));
 
-        self::send($users, $ticket, 'New ' . ($ticket->isUrgent ?: 'Ticket'), $ticket->ticket_id . ': ' . str($details)->limit(100), 'ticket-');
+        self::send(
+            $users,
+            $ticket,
+            'New ' . ($ticket->isUrgent ?: 'Ticket'),
+            $ticket->location . ' | ' . $ticket->ticket_id . ': ' . str($details)->limit(100),
+            'ticket-'
+        );
     }
 
     public static function newMessage(Note $note): void
@@ -41,7 +47,7 @@ class TicketPushService
     {
         try {
             $usersQuery->whereHas('pushSubscriptions')->get()->each(
-                fn (User $user) => $user->notify(new TicketPushNotification(
+                fn(User $user) => $user->notify(new TicketPushNotification(
                     $title,
                     $body,
                     self::urlFor($user, $ticket),
