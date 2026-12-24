@@ -6,6 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 import SearchSection from "./search-section";
 import HeaderMenuSection from "./header-menu-section";
+import PushToggleSection from "./push-toggle-section";
 import TicketAlertNotification from "../pages/administrator/_sections/ticket-alert-notification";
 
 export default function TopbarSection({ userNavigation }) {
@@ -64,6 +65,7 @@ export default function TopbarSection({ userNavigation }) {
                     </div>
                     <div className="flex items-center gap-x-4 lg:gap-x-6">
                         {/* <NotificationSection /> */}
+                        <PushToggleSection />
                         <HeaderMenuSection userNavigation={userNavigation} />
                         {/* Profile dropdown */}
                     </div>

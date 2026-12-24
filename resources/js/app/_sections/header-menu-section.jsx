@@ -7,54 +7,11 @@ import {
 } from "@headlessui/react";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { Link } from "@inertiajs/react";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment } from "react";
 import { useSelector } from "react-redux";
-import { message } from "antd";
-import {
-    disablePush,
-    enablePush,
-    getCurrentSubscription,
-    isIosNotInstalled,
-    isPushSupported,
-    registerServiceWorker,
-} from "@/app/lib/push-subscription";
 
 export default function HeaderMenuSection({ userNavigation }) {
     const {user}=useSelector((store)=>store.accounts);
-    const [pushOn, setPushOn] = useState(false);
-
-    useEffect(() => {
-        if (!isPushSupported()) return;
-        registerServiceWorker()
-            .then(getCurrentSubscription)
-            .then((sub) => setPushOn(Boolean(sub) && Notification.permission === "granted"))
-            .catch(() => {});
-    }, []);
-
-    const togglePush = async () => {
-        if (!isPushSupported()) {
-            message.warning(
-                isIosNotInstalled()
-                    ? "On iPhone/iPad, tap Share > Add to Home Screen, then open the app from your Home Screen."
-                    : "This browser does not support push notifications."
-            );
-            return;
-        }
-        try {
-            if (pushOn) {
-                await disablePush();
-                setPushOn(false);
-                message.success("Phone notifications turned off.");
-            } else {
-                await enablePush();
-                setPushOn(true);
-                message.success("Phone notifications turned on.");
-            }
-        } catch (e) {
-            message.error(e.message || "Could not update notifications.");
-        }
-    };
-
     return (
         <Menu as="div" className="relative">
             <MenuButton className="-m-1.5 flex items-center p-1.5">
@@ -87,16 +44,7 @@ export default function HeaderMenuSection({ userNavigation }) {
                 leaveFrom="transform opacity-100 scale-100"
                 leaveTo="transform opacity-0 scale-95"
             >
-                <MenuItems className="absolute right-0 z-10 mt-2.5 w-56 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
-                    <MenuItem>
-                        <button
-                            type="button"
-                            onClick={togglePush}
-                            className="block w-full px-3 py-1 text-left text-sm leading-6 text-gray-900 data-[focus]:bg-gray-50"
-                        >
-                            {pushOn ? "Turn off phone notifications" : "Turn on phone notifications"}
-                        </button>
-                    </MenuItem>
+                <MenuItems className="absolute right-0 z-10 mt-2.5 w-32 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
                     <MenuItem>
                         <a className="block px-3 py-1 text-sm leading-6 text-gray-900 data-[focus]:bg-gray-50">
                             Settings
