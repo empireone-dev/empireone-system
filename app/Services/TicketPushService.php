@@ -17,7 +17,9 @@ class TicketPushService
             ->where('location', $ticket->location)
             ->where('id', '!=', $ticket->user_id);
 
-        self::send($users, $ticket, 'New ' . ($ticket->isUrgent ?: 'Ticket'), $ticket->ticket_id . ': ' . str($ticket->details)->limit(100), 'ticket-');
+        $details = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', ' ', (string) $ticket->details)), ENT_QUOTES | ENT_HTML5)));
+
+        self::send($users, $ticket, 'New ' . ($ticket->isUrgent ?: 'Ticket'), $ticket->ticket_id . ': ' . str($details)->limit(100), 'ticket-');
     }
 
     public static function newMessage(Note $note): void
