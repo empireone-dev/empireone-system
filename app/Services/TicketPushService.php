@@ -14,7 +14,7 @@ class TicketPushService
     {
         $users = User::query()
             ->where('department', $ticket->department)
-            ->where('location', $ticket->location)
+            ->where('site_id', $ticket->site_id)
             ->where('id', '!=', $ticket->user_id);
 
         $details = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', ' ', (string) $ticket->details)), ENT_QUOTES | ENT_HTML5)));
@@ -23,7 +23,7 @@ class TicketPushService
             $users,
             $ticket,
             'New ' . ($ticket->isUrgent ?: 'Ticket'),
-            $ticket->location . ' | ' . $ticket->ticket_id . ': ' . str($details)->limit(100),
+            ($ticket->site->name ?? $ticket->location) . ' | ' . $ticket->ticket_id . ': ' . str($details)->limit(100),
             'ticket-'
         );
     }
