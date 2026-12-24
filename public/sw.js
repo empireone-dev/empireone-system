@@ -9,8 +9,6 @@ self.addEventListener("push", (event) => {
             body: payload.body,
             icon: payload.icon || "/images/E1Icon.webp",
             badge: payload.badge,
-            tag: payload.tag,
-            renotify: Boolean(payload.tag),
             data: payload.data || {},
         })
     );
