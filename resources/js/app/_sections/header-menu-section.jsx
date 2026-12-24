@@ -5,7 +5,7 @@ import {
     MenuItems,
     Transition,
 } from "@headlessui/react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, UserCircleIcon } from "@heroicons/react/24/outline";
 import { Link } from "@inertiajs/react";
 import React, { Fragment } from "react";
 import { useSelector } from "react-redux";
@@ -16,6 +16,10 @@ export default function HeaderMenuSection({ userNavigation }) {
         <Menu as="div" className="relative">
             <MenuButton className="-m-1.5 flex items-center p-1.5">
                 <span className="sr-only">Open user menu</span>
+                <UserCircleIcon
+                    aria-hidden="true"
+                    className="size-7 text-gray-500 lg:hidden"
+                />
                 {/* <img
                     alt=""
                     src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
@@ -44,7 +48,10 @@ export default function HeaderMenuSection({ userNavigation }) {
                 leaveFrom="transform opacity-100 scale-100"
                 leaveTo="transform opacity-0 scale-95"
             >
-                <MenuItems className="absolute right-0 z-10 mt-2.5 w-32 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
+                <MenuItems className="absolute right-0 z-10 mt-2.5 w-48 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
+                    <div className="truncate px-3 py-1 text-sm font-semibold leading-6 text-gray-900 lg:hidden">
+                        {user.name ?? "Unknown User"}
+                    </div>
                     <MenuItem>
                         <a className="block px-3 py-1 text-sm leading-6 text-gray-900 data-[focus]:bg-gray-50">
                             Settings

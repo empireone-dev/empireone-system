@@ -1,0 +1,1 @@
+import{j as s}from"./app-CIlxwQ4z.js";import o from"./expenses-tabs-section-ZfkgDdiM.js";import"./index-DkhXWu-c.js";import"./iconBase-DdidCGb_.js";import"./ChevronDownIcon-yuLXWKnU.js";function x({children:e}){return s.jsxs("div",{className:"flex flex-col gap-4",children:[s.jsx(o,{}),e]})}export{x as default};

@@ -1,0 +1,1 @@
+import{j as r}from"./app-CIlxwQ4z.js";import o from"./login-form-section-Bxn_TLJ-.js";import"./button-BIrkhvgV.js";import"./index-opWbsAqz.js";import"./input-Cmju3Q_i.js";import"./iconBase-DdidCGb_.js";function s(){return r.jsx(r.Fragment,{children:r.jsx(o,{})})}export{s as default};

@@ -1,1 +1,0 @@
-import{j as r}from"./app-CyIgYywo.js";import s from"./view-respond-section-AOFK8wj8.js";function p({incident_report:e,log:o,explanation:t}){return r.jsx(s,{incident_report:e,log:o,explanation:t})}export{p as default};

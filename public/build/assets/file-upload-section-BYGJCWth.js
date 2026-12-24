@@ -1,1 +1,0 @@
-import{j as t}from"./app-CyIgYywo.js";import{B as o}from"./button-Bn_qpay-.js";import"./index-BlX1XLC2.js";function n(){return t.jsx(t.Fragment,{children:t.jsx(o,{variant:"outline",children:"Upload File"})})}export{n as default};
