@@ -19,7 +19,7 @@ class PushSubscriptionController extends Controller
             $data['endpoint'],
             $data['keys']['p256dh'],
             $data['keys']['auth'],
-            $data['contentEncoding'] ?? 'aesgcm',
+            'aes128gcm',
         );
 
         return response()->json(['message' => 'Subscribed'], 200);
