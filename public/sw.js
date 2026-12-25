@@ -9,6 +9,7 @@ self.addEventListener("push", (event) => {
             body: payload.body,
             icon: payload.icon || "/images/E1Icon.webp",
             badge: payload.badge,
+            vibrate: payload.vibrate,
             data: payload.data || {},
         })
     );

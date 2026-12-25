@@ -30,6 +30,8 @@ class TicketPushNotification extends Notification
             ->icon('/images/E1Icon.webp')
             ->body($this->body)
             ->tag($this->tag)
-            ->data(['url' => $this->url]);
+            ->vibrate([200, 100, 200])
+            ->data(['url' => $this->url])
+            ->options(['TTL' => 86400, 'urgency' => 'high']);
     }
 }
