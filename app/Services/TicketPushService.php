@@ -14,7 +14,8 @@ class TicketPushService
     {
         $users = User::query()
             ->where('department', $ticket->department)
-            ->where('site_id', $ticket->site_id)
+            ->where(fn($q) => $q->where('site_id', $ticket->site_id)
+                ->orWhere(fn($q) => $q->whereNull('site_id')->where('location', $ticket->location)))
             ->where('id', '!=', $ticket->user_id);
 
         $details = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', ' ', (string) $ticket->details)), ENT_QUOTES | ENT_HTML5)));
